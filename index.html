@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1217">
+  <title>CarXStreet Akun Manager</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- LAYAR LOGIN -->
+  <div class="login hidden" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="brand-logo login-logo">CX</div>
+      <h1 class="login-title">CarXStreet Akun Manager</h1>
+      <p class="login-sub">Masuk untuk membuka stok dan penjualan</p>
+
+      <div class="field">
+        <label class="label" for="loginEmail">Email</label>
+        <input class="input" id="loginEmail" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label class="label" for="loginPassword">Password</label>
+        <input class="input" id="loginPassword" type="password" autocomplete="current-password" required>
+      </div>
+
+      <div class="login-error" id="loginError" role="alert"></div>
+      <button class="btn btn-block" id="loginBtn" type="submit">Masuk</button>
+    </form>
+  </div>
+
+  <!-- APLIKASI (tampil setelah login) -->
+  <div class="app hidden" id="appRoot">
+
+    <!-- SIDEBAR (laptop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CX</div>
+        <div>
+          <div class="brand-name">CarXStreet</div>
+          <div class="brand-sub">Akun Manager</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navSide">
+        <button class="nav-item active" data-tab="ambil">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          <span>Ambil Akun</span>
+        </button>
+        <button class="nav-item" data-tab="stok">
+          <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v9"/></svg>
+          <span>Stok</span>
+        </button>
+        <button class="nav-item" data-tab="insight">
+          <svg viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+          <span>Insight</span>
+        </button>
+        <button class="nav-item" data-tab="setting">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          <span>Setting</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot" id="sidebarStats">
+        <div class="mini-label">Pendapatan hari ini</div>
+        <div class="mini-value" id="todayTotal">Rp0</div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Ambil Akun</h1>
+          <p class="page-sub" id="pageSub">Pilih paket yang dibeli customer</p>
+        </div>
+        <div class="topbar-right">
+          <div class="sync" id="syncStatus"></div>
+          <div class="topbar-date" id="todayDate"></div>
+        </div>
+      </header>
+
+      <section class="content" id="view">
+        <!-- isi tab dirender oleh js/views.js -->
+      </section>
+    </main>
+
+    <!-- MENU BAWAH (HP) -->
+    <nav class="bottom-nav" id="navBottom">
+      <button class="nav-item active" data-tab="ambil">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        <span>Ambil</span>
+      </button>
+      <button class="nav-item" data-tab="stok">
+        <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v9"/></svg>
+        <span>Stok</span>
+      </button>
+      <button class="nav-item" data-tab="insight">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+        <span>Insight</span>
+      </button>
+      <button class="nav-item" data-tab="setting">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+        <span>Setting</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

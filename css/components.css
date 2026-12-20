@@ -1,0 +1,422 @@
+/* ==========================================================
+   components.css
+   Kartu, tombol, kartu paket, input, daftar, toast,
+   layar login, status sinkron
+   ========================================================== */
+
+/* ---------- Kartu ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.15s, transform 0.05s, opacity 0.15s;
+}
+
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; }
+
+.btn svg { width: 16px; height: 16px; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+
+/* Tombol yang menunggu konfirmasi ("Yakin?") */
+.btn-confirm,
+.btn-confirm:hover:not(:disabled) {
+  background: var(--warning);
+  color: #111;
+  border-color: transparent;
+}
+
+.btn-block { width: 100%; }
+
+/* ---------- Peringatan ---------- */
+.alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  font-size: 14px;
+}
+.alert svg { margin-top: 2px; }
+
+.alert-success {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/* ---------- Kartu paket (halaman Ambil Akun) ---------- */
+.pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.pkg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.pkg-card:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+.pkg-card:active:not(:disabled) { transform: scale(0.985); }
+
+.pkg-card:disabled {
+  opacity: 0.6;
+  background: var(--surface-2);
+}
+
+.pkg-name { font-size: 16px; font-weight: 700; }
+.pkg-price { font-size: 14px; font-weight: 600; color: var(--accent); }
+.pkg-meta { font-size: 12px; color: var(--text-muted); }
+
+.pkg-stock {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+.pkg-stock.low { color: var(--warning); }
+.pkg-stock.empty { color: var(--danger); }
+
+/* ---------- Kotak teks siap copy ---------- */
+.codebox {
+  margin-bottom: 14px;
+}
+
+.codebox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.codebox-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.codebox pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.55;
+  max-height: 320px;
+  overflow: auto;
+}
+
+/* ---------- Form ---------- */
+.field { margin-bottom: 14px; }
+
+.label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.textarea-lg { min-height: 220px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.row-between { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+
+/* ---------- Badge ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.badge-warn { background: var(--warning-soft); color: var(--warning); }
+.badge-empty { background: var(--accent-soft); color: var(--danger); }
+
+/* ---------- Daftar (riwayat penjualan) ---------- */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.list-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.list-row:first-child { padding-top: 0; }
+
+.list-main { flex: 1; min-width: 0; }
+.list-title { font-weight: 600; overflow-wrap: anywhere; }
+.list-sub { font-size: 12px; color: var(--text-muted); }
+
+.empty-note {
+  padding: 8px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---------- Angka ringkasan (Insight) ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.stat-label { font-size: 13px; color: var(--text-muted); }
+.stat-value { margin-top: 2px; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* ---------- Daftar stok yang bisa dibuka ---------- */
+details.fold { margin-top: 12px; }
+details.fold summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+details.fold pre {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 12px);
+  padding: 10px 18px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 100;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Toast naik sedikit di HP supaya tidak tertutup menu bawah */
+@media (max-width: 899px) {
+  .toast {
+    bottom: calc(var(--bottom-nav-h) + 20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 520px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .pkg-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ==========================================================
+   Layar login + status sinkron
+   ========================================================== */
+
+/* ---------- Layar login ---------- */
+.login {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 20px
+           calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.login-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+.login-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.login-sub {
+  margin: 4px 0 22px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.login-error {
+  min-height: 20px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* ---------- Bagian kanan topbar: status sinkron + tanggal ---------- */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ---------- Status sinkron ---------- */
+.sync {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+  white-space: nowrap;
+}
+
+.sync:empty {
+  display: none;
+}
+
+.sync.is-offline {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* HP kecil: status dan tanggal di baris sendiri, rata kiri */
+@media (max-width: 520px) {
+  .topbar-right {
+    justify-content: flex-start;
+  }
+}
