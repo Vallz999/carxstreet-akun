@@ -112,8 +112,13 @@ export function emptyPackages() {
 }
 
 // Tambah stok dari teks yang di-paste.
-// Email yang sudah ada di stok atau sudah terjual (7 hari) dilewati.
-// Mengembalikan { added, duplicates }, atau null kalau gagal.
+// Email yang sudah ada di stok, di daftar done, atau di penjualan dilewati.
+//
+// [BARU] Kalau paket ini sisa stoknya 0 dan ada akun baru yang masuk,
+// itu dianggap batch baru dari admin, jadi daftar "done" paket ini direset.
+// Kalau masih ada sisa stok, daftar done tetap utuh.
+//
+// Mengembalikan { added, duplicates, reset }, atau null kalau gagal.
 export async function addStock(pkg, text) {
   const emails = parseEmails(text);
 
@@ -121,10 +126,12 @@ export async function addStock(pkg, text) {
     const known = new Set(
       [
         ...PACKAGES.flatMap((p) => s.stock[p]),
+        ...PACKAGES.flatMap((p) => s.done[p].map((d) => d.email)),
         ...s.sales.map((x) => x.email),
       ].map((e) => e.toLowerCase())
     );
 
+    const wasEmpty = s.stock[pkg].length === 0;
     let added = 0;
     let duplicates = 0;
 
@@ -139,7 +146,11 @@ export async function addStock(pkg, text) {
       added++;
     }
 
-    return { write: added > 0, value: { added, duplicates } };
+    // [BARU] Batch baru: hapus daftar done paket ini
+    const reset = wasEmpty && added > 0 && s.done[pkg].length > 0;
+    if (reset) s.done[pkg] = [];
+
+    return { write: added > 0, value: { added, duplicates, reset } };
   });
 
   return res ? res.value : null;
@@ -166,6 +177,8 @@ export async function takeAccount(pkg) {
 
     s.settings.nextCust += 1;
     s.sales.push(sale);
+    // [BARU] catat juga di daftar done (tidak dihapus oleh waktu)
+    s.done[pkg].push({ id: sale.id, email: sale.email, ts: sale.ts });
     return { write: true, value: sale };
   });
 
@@ -173,7 +186,8 @@ export async function takeAccount(pkg) {
 }
 
 // Batalkan penjualan: akun kembali ke urutan paling depan stok
-// dan dihapus dari rekap penjualan. Mengembalikan true kalau berhasil.
+// dan dihapus dari rekap penjualan dan dari daftar done.
+// Mengembalikan true kalau berhasil.
 export async function returnAccount(id) {
   const res = await run((s) => {
     const i = s.sales.findIndex((x) => x.id === id);
@@ -181,6 +195,9 @@ export async function returnAccount(id) {
 
     const [sale] = s.sales.splice(i, 1);
     s.stock[sale.pkg].unshift(sale.email);
+
+    // [BARU] keluarkan juga dari daftar done
+    s.done[sale.pkg] = s.done[sale.pkg].filter((d) => d.id !== id);
 
     // Kalau yang dikembalikan adalah customer paling akhir,
     // nomornya dipakai ulang supaya urutan tidak bolong.
@@ -208,19 +225,22 @@ export function todayKey() {
   return dayKey(Date.now());
 }
 
-// Akun terjual hari ini untuk satu paket (urutan lama ke baru).
-// Akun yang sudah dikembalikan tidak ikut karena sudah dihapus dari penjualan.
-export function soldTodayByPackage(pkg) {
-  return salesOn(todayKey()).filter((s) => s.pkg === pkg);
+// [DIUBAH] Akun terjual satu paket (daftar done), urutan lama ke baru.
+// Tidak dihapus oleh waktu, hanya direset saat paket diisi ulang dari stok kosong.
+export function doneByPackage(pkg) {
+  return state.done[pkg];
 }
 
-// Daftar akun satu paket untuk setoran malam:
-// akun terjual hari ini (diberi "(done)") lalu sisa stok yang belum terjual.
+// Nama lama dipertahankan supaya views.js dan app.js tidak perlu diubah.
+export const soldTodayByPackage = doneByPackage;
+
+// Daftar akun satu paket untuk setoran:
+// akun terjual (diberi "(done)") lalu sisa stok yang belum terjual.
 // Mengembalikan { sold, stock, text }.
 export function accountListFor(pkg) {
-  const sold = soldTodayByPackage(pkg);
+  const sold = doneByPackage(pkg);
   const stock = state.stock[pkg];
-  const text = [...sold.map((s) => `${s.email} (done)`), ...stock].join("\n");
+  const text = [...sold.map((d) => `${d.email} (done)`), ...stock].join("\n");
   return { sold, stock, text };
 }
 
@@ -285,8 +305,8 @@ export async function resetTemplates() {
 // ---------- Pembersihan harian ----------
 
 // Dipanggil berkala dari app.js saat ganti hari.
-// Data lebih dari 7 hari sudah otomatis disaring tiap kali data dibaca,
-// jadi di sini cukup menggambar ulang.
+// Penjualan lebih dari 7 hari sudah otomatis disaring tiap kali data dibaca
+// (hanya untuk Insight), jadi di sini cukup menggambar ulang.
 export function cleanup() {
   notify();
 }
@@ -297,6 +317,7 @@ export function cleanup() {
 export async function replaceState(newState) {
   const res = await run((s) => {
     s.stock = newState.stock;
+    s.done = newState.done; // [BARU]
     s.sales = newState.sales;
     s.settings = newState.settings;
     return { write: true, value: true };

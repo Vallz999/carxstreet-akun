@@ -82,6 +82,21 @@ function normalize(raw) {
     ? raw.sales.filter((s) => s && s.id && s.pkg && s.email && s.ts)
     : [];
 
+  // [BARU] Daftar akun terjual per paket ("done"). Tidak dihapus oleh waktu,
+  // hanya direset saat paket diisi ulang dari stok kosong (diatur di store.js).
+  // Data lama yang belum punya daftar ini diisi dari riwayat penjualan.
+  PACKAGES.forEach((p) => {
+    const saved = raw.done && raw.done[p];
+    if (Array.isArray(saved)) {
+      state.done[p] = saved.filter((d) => d && d.id && d.email);
+    } else {
+      state.done[p] = state.sales
+        .filter((s) => Number(s.pkg) === p)
+        .sort((a, b) => a.ts - b.ts)
+        .map((s) => ({ id: s.id, email: s.email, ts: s.ts }));
+    }
+  });
+
   const s = raw.settings || {};
   state.settings = {
     ...DEFAULT_SETTINGS,
@@ -97,7 +112,8 @@ function normalize(raw) {
   return state;
 }
 
-// Hapus penjualan yang lebih tua dari RETENTION_DAYS (7 hari)
+// Hapus penjualan yang lebih tua dari RETENTION_DAYS (7 hari).
+// Ini hanya untuk riwayat penjualan (Insight). Daftar "done" tidak ikut dihapus.
 export function pruneSales(state) {
   const limit = Date.now() - RETENTION_DAYS * 86400000;
   state.sales = state.sales.filter((s) => s.ts >= limit);

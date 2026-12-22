@@ -1,3 +1,4 @@
+// config.js
 // ==========================================================
 // config.js
 // Data awal / nilai bawaan aplikasi
@@ -9,7 +10,7 @@ export const PACKAGES = [1, 2, 3, 4, 5, 6, 7];
 // Kunci penyimpanan di browser (localStorage)
 export const STORAGE_KEY = "carxstreet_akun_v1";
 
-// Riwayat penjualan disimpan berapa hari (lebih dari ini dihapus)
+// Riwayat penjualan (untuk Insight) disimpan berapa hari
 export const RETENTION_DAYS = 7;
 
 // Stok dianggap "menipis" kalau jumlahnya segini atau kurang
@@ -75,12 +76,17 @@ export const DEFAULT_SETTINGS = {
 // Bentuk data kosong saat pertama kali dipakai
 export function createEmptyState() {
   const stock = {};
-  PACKAGES.forEach((p) => (stock[p] = []));
+  const done = {};
+  PACKAGES.forEach((p) => {
+    stock[p] = [];
+    done[p] = [];
+  });
 
   return {
     stock,                                           // { 1: [email, ...], 2: [...], ... }
-    sales: [],                                       // riwayat akun yang terjual
+    done,                                            // akun terjual per paket: { 1: [{ id, email, ts }], ... }
+    sales: [],                                       // riwayat penjualan (7 hari, untuk Insight)
     settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-    rev: 0,                                          // nomor versi data (untuk sinkron nanti)
+    rev: 0,                                          // nomor versi data (untuk sinkron)
   };
 }
